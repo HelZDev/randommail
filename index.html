@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>RandomMail • Генератор случайных почт</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 10% 20%, #1a1a2e, #0f0f1a);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      margin: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Анимированный фон с плавающими частицами */
+    .bg-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      filter: blur(2px);
+      animation: floatUp 15s infinite ease-in;
+      bottom: -120px;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8);
+        opacity: 0.1;
+      }
+      20% {
+        opacity: 0.25;
+      }
+      80% {
+        opacity: 0.15;
+      }
+      100% {
+        transform: translateY(-110vh) scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    /* Основная карточка */
+    .glass-card {
+      background: rgba(20, 22, 38, 0.7);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 3rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      padding: 2.8rem 2.5rem;
+      max-width: 650px;
+      width: 100%;
+      z-index: 2;
+      transition: all 0.25s ease;
+      animation: cardEntry 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    @keyframes cardEntry {
+      0% {
+        opacity: 0;
+        transform: translateY(35px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #c084fc, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .subtitle {
+      color: #a0aec0;
+      margin-bottom: 2.2rem;
+      font-size: 1rem;
+      font-weight: 400;
+      border-left: 4px solid #7f5af0;
+      padding-left: 1rem;
+    }
+
+    .email-display {
+      background: rgba(10, 12, 22, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 2rem;
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      word-break: break-all;
+      transition: 0.2s;
+    }
+
+    .generated-email {
+      font-size: 1.7rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      letter-spacing: 0.3px;
+      background: linear-gradient(to right, #f5f7ff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      flex: 1;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #cbd5e1;
+      font-weight: 500;
+      padding: 0.65rem 1.4rem;
+      border-radius: 2.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .copy-btn:hover {
+      background: rgba(127, 90, 240, 0.3);
+      border-color: #a78bfa;
+      color: white;
+      box-shadow: 0 8px 18px rgba(127, 90, 240, 0.4);
+      transform: scale(1.02);
+    }
+
+    .generate-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      margin-top: 0.8rem;
+    }
+
+    .service-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .service-badge {
+      background: rgba(45, 45, 65, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 1.2rem;
+      border-radius: 2.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #ccd6f6;
+      transition: 0.2s;
+      cursor: default;
+      letter-spacing: 0.2px;
+      background: rgba(20, 20, 35, 0.7);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .service-badge:hover {
+      background: rgba(127, 90, 240, 0.25);
+      border-color: #a78bfa;
+      color: white;
+    }
+
+    .primary-btn {
+      background: linear-gradient(115deg, #6d28d9, #4f46e5);
+      border: none;
+      padding: 1.1rem 2.2rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45);
+      transition: all 0.3s ease;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      margin: 0 auto;
+      width: fit-content;
+      min-width: 240px;
+    }
+
+    .primary-btn:hover {
+      background: linear-gradient(115deg, #7c3aed, #6366f1);
+      box-shadow: 0 18px 30px rgba(99, 102, 241, 0.6);
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.7);
+    }
+
+    /* Загрузчик (лоадер) */
+    .loader-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top: 3px solid #c084fc;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stats {
+      margin-top: 1.4rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: center;
+      gap: 1.8rem;
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.03);
+      padding: 0.7rem 1.2rem;
+      border-radius: 3rem;
+      backdrop-filter: blur(5px);
+    }
+
+    .history-title {
+      margin-top: 1.8rem;
+      color: #b9c2d9;
+      font-weight: 500;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.8;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      max-height: 120px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+    }
+
+    .history-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 2rem;
+      padding: 0.25rem 1rem;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      backdrop-filter: blur(4px);
+    }
+
+    @media (max-width: 500px) {
+      .glass-card {
+        padding: 2rem 1.3rem;
+      }
+      .generated-email {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-particles" id="particlesContainer"></div>
+
+<main class="glass-card">
+  <h1>
+    <span>📨 RandomMail</span>
+  </h1>
+  <div class="subtitle">Создаёт уникальные адреса · даже несуществующие</div>
+
+  <!-- Текущий сгенерированный email -->
+  <div class="email-display">
+    <span class="generated-email" id="currentEmailDisplay">abc123@gmail.com</span>
+    <button class="copy-btn" id="copyButton" title="Скопировать">
+      <span>📋</span> Копировать
+    </button>
+  </div>
+
+  <div class="generate-section">
+    <div class="service-tags" id="serviceTagsContainer">
+      <!-- Динамически заполняются -->
+    </div>
+
+    <button class="primary-btn" id="generateBtn">
+      <span id="btnText">✨ Сгенерировать</span>
+      <span id="loaderContainer" class="loader-overlay hidden">
+        <span class="spinner"></span>
+      </span>
+    </button>
+  </div>
+
+  <div class="stats">
+    <span>🔹 Сервисы: <span id="servicesCount">6</span></span>
+    <span>📌 Создано: <span id="generatedCount">0</span></span>
+    <span>🔄 Без повторов</span>
+  </div>
+
+  <div class="history-title">
+    <span>🕒 Последние сгенерированные</span>
+  </div>
+  <div class="history-list" id="historyContainer">
+    <span style="color:#64748b; font-style:italic;">Пока пусто</span>
+  </div>
+</main>
+
+<script>
+  (function() {
+    // ----- КОНФИГУРАЦИЯ СЕРВИСОВ (домены) -----
+    const DOMAINS = [
+      "gmail.com",
+      "yahoo.com",
+      "outlook.com",
+      "protonmail.com",
+      "icloud.com",
+      "yandex.ru",
+      "mail.ru",
+      "zoho.com",
+      "aol.com",
+      "hotmail.com",
+      "live.com",
+      "fastmail.com"
+    ];
+
+    // ----- ГЛОБАЛЬНОЕ ХРАНИЛИЩЕ УЖЕ ИСПОЛЬЗОВАННЫХ EMAIL (без повторов) -----
+    const usedEmails = new Set();
+
+    // ----- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ РАНДОМА -----
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randomElement(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // Генерация случайной строки: буквы + цифры, длина от 6 до 15 символов
+    function randomString(length = null) {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      const len = length || randomInt(6, 15);
+      let result = '';
+      for (let i = 0; i < len; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      // Иногда добавляем цифры в начало, чтобы было похоже на abc123
+      if (Math.random() > 0.5 && result.length > 3) {
+        const digitsCount = randomInt(1, 3);
+        const digits = Array.from({length: digitsCount}, () => randomInt(0,9)).join('');
+        const insertPos = randomInt(1, result.length-1);
+        result = result.slice(0, insertPos) + digits + result.slice(insertPos);
+      }
+      return result;
+    }
+
+    // Генерация уникального email (гарантированно без повторов)
+    function generateUniqueEmail() {
+      if (usedEmails.size >= 50000) {
+        // Теоретическая защита от бесконечного цикла (очень маловероятно)
+        alert("Слишком много адресов создано. Обновите страницу для сброса.");
+        return null;
+      }
+
+      const maxAttempts = 200;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const localPart = randomString(randomInt(5, 16));
+        const domain = randomElement(DOMAINS);
+        const email = `${localPart}@${domain}`.toLowerCase();
+        
+        if (!usedEmails.has(email)) {
+          usedEmails.add(email);
+          return email;
+        }
+      }
+      // Если не смогли найти за 200 попыток (крайне редко), форсируем добавление уникального суффикса
+      let fallbackEmail;
+      let counter = 0;
+      do {
+        const base = randomString(10) + counter;
+        const domain = randomElement(DOMAINS);
+        fallbackEmail = `${base}@${domain}`.toLowerCase();
+        counter++;
+        if (counter > 1000) break; // безопасность
+      } while (usedEmails.has(fallbackEmail));
+      
+      if (fallbackEmail && !usedEmails.has(fallbackEmail)) {
+        usedEmails.add(fallbackEmail);
+        return fallbackEmail;
+      }
+      return null;
+    }
+
+    // ----- ЭЛЕМЕНТЫ UI -----
+    const currentEmailSpan = document.getElementById('currentEmailDisplay');
+    const copyButton = document.getElementById('copyButton');
+    const generateBtn = document.getElementById('generateBtn');
+    const btnText = document.getElementById('btnText');
+    const loaderContainer = document.getElementById('loaderContainer');
+    const servicesCountSpan = document.getElementById('servicesCount');
+    const generatedCountSpan = document.getElementById('generatedCount');
+    const historyContainer = document.getElementById('historyContainer');
+    const serviceTagsContainer = document.getElementById('serviceTagsContainer');
+
+    // Массив последних сгенерированных (для истории, максимум 8)
+    let recentEmails = [];
+
+    // Обновление интерфейса
+    function updateUI(email) {
+      if (!email) return;
+      currentEmailSpan.textContent = email;
+      
+      // Обновление истории
+      recentEmails.unshift(email);
+      if (recentEmails.length > 8) recentEmails.pop();
+      
+      renderHistory();
+      generatedCountSpan.textContent = usedEmails.size;
+    }
+
+    function renderHistory() {
+      historyContainer.innerHTML = '';
+      if (recentEmails.length === 0) {
+        historyContainer.innerHTML = '<span style="color:#64748b; font-style:italic;">Пока пусто</span>';
+        return;
+      }
+      recentEmails.forEach(em => {
+        const span = document.createElement('span');
+        span.className = 'history-item';
+        span.textContent = em;
+        historyContainer.appendChild(span);
+      });
+    }
+
+    // Отображение сервисов (бейджи)
+    function renderServiceTags() {
+      serviceTagsContainer.innerHTML = '';
+      DOMAINS.forEach(domain => {
+        const badge = document.createElement('span');
+        badge.className = 'service-badge';
+        badge.textContent = `@${domain}`;
+        serviceTagsContainer.appendChild(badge);
+      });
+      servicesCountSpan.textContent = DOMAINS.length;
+    }
+
+    // Копирование в буфер обмена
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        // Визуальная обратная связь
+        copyButton.innerHTML = '<span>✅</span> Скопировано';
+        setTimeout(() => {
+          copyButton.innerHTML = '<span>📋</span> Копировать';
+        }, 1800);
+      } catch (err) {
+        // fallback
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        copyButton.innerHTML = '<span>✅</span> Скопировано';
+        setTimeout(() => {
+          copyButton.innerHTML = '<span>📋</span> Копировать';
+        }, 1800);
+      }
+    }
+
+    // Имитация загрузки (красивая загрузка) и генерация
+    function startGenerationWithLoader() {
+      // Показываем лоадер, скрываем текст кнопки
+      btnText.classList.add('hidden');
+      loaderContainer.classList.remove('hidden');
+      generateBtn.disabled = true;
+      generateBtn.style.opacity = '0.9';
+      generateBtn.style.cursor = 'wait';
+
+      // Имитируем задержку ~700-900 мс для эффекта загрузки
+      const delay = randomInt(550, 850);
+      setTimeout(() => {
+        const newEmail = generateUniqueEmail();
+        
+        // Убираем лоадер
+        btnText.classList.remove('hidden');
+        loaderContainer.classList.add('hidden');
+        generateBtn.disabled = false;
+        generateBtn.style.opacity = '1';
+        generateBtn.style.cursor = 'pointer';
+
+        if (newEmail) {
+          updateUI(newEmail);
+        } else {
+          alert('Не удалось создать уникальный адрес. Попробуйте снова.');
+        }
+      }, delay);
+    }
+
+    // Инициализация начального email (уникальный)
+    function setInitialEmail() {
+      // Очищаем usedEmails (на всякий случай) и добавляем первый
+      usedEmails.clear();
+      const initEmail = generateUniqueEmail(); // гарантированно добавится
+      if (initEmail) {
+        updateUI(initEmail);
+      } else {
+        // fallback
+        const fallback = "random@example.com";
+        usedEmails.add(fallback);
+        updateUI(fallback);
+      }
+      generatedCountSpan.textContent = usedEmails.size;
+    }
+
+    // События
+    copyButton.addEventListener('click', () => {
+      const email = currentEmailSpan.textContent;
+      if (email && email.includes('@')) {
+        copyToClipboard(email);
+      }
+    });
+
+    generateBtn.addEventListener('click', () => {
+      // Не даём нажимать во время загрузки
+      if (generateBtn.disabled) return;
+      startGenerationWithLoader();
+    });
+
+    // Дополнительно: анимация частиц фона
+    function createParticles() {
+      const container = document.getElementById('particlesContainer');
+      const particleCount = 28;
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        const size = Math.random() * 60 + 15;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.animationDuration = `${Math.random() * 18 + 10}s`;
+        particle.style.animationDelay = `${Math.random() * 10}s`;
+        particle.style.background = `rgba(255, 255, 255, ${Math.random() * 0.1 + 0.03})`;
+        container.appendChild(particle);
+      }
+    }
+
+    // Старт приложения
+    renderServiceTags();
+    setInitialEmail();
+    createParticles();
+    // Обновим счётчик
+    generatedCountSpan.textContent = usedEmails.size;
+  })();
+</script>
+</body>
+</html>
